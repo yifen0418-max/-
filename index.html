@@ -17,7 +17,7 @@
     :root {
       --morandi-sun: #d4a373;
       --morandi-sage: #8da399;
-      --dress-code-color: #f3efe6; /* 米白 */
+      --dress-code-color: #f3efe6;
       --paper-bg: #f7f4ef;
       --card-glow: rgba(255, 253, 250, 0.88);
       --ink-main: #3e3a35;
@@ -361,6 +361,12 @@
       gap: 0.65rem;
     }
 
+    .accordion-link {
+      color: var(--morandi-sun);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
     /* 表單樣式 */
     .rsvp-form {
       background: #fffdf9;
@@ -411,7 +417,7 @@
       background: #fffdf9;
     }
 
-    /* 8. 智能表單邏輯：參加午宴人數 > 0 時才顯示 */
+    /* 條件式區塊：預設隱藏 */
     .conditional-fields {
       display: none;
       flex-direction: column;
@@ -575,7 +581,7 @@
         <div>
           <p class="info-item-label">Venue</p>
           <p class="info-item-value">
-            <span class="no-wrap">宴會場地名稱</span>
+            <span class="no-wrap">新莊典華</span>
           </p>
         </div>
 
@@ -584,7 +590,7 @@
         <div>
           <p class="info-item-label">Address</p>
           <p class="info-item-value">
-            <span class="no-wrap">完整地址（請填入實際地址）</span>
+            <span class="no-wrap">新北市新莊區中央路469號</span>
           </p>
         </div>
 
@@ -613,9 +619,18 @@
           <div id="transport-panel" class="accordion-panel" role="region" aria-labelledby="transport-trigger">
             <div class="accordion-inner">
               <div class="accordion-content">
-                <p>捷運：<span class="no-wrap">捷運站名</span> 出口步行約數分鐘。</p>
-                <p>地標：<span class="no-wrap">鄰近地標名稱</span>。</p>
-                <p>停車：會場提供停車資訊，請依現場引導停放。</p>
+                <p>捷運：機場捷運 <span class="no-wrap">A4 新莊副都心站 2 號出口</span> 步行約 3 分鐘。</p>
+                <p>公車：<span class="no-wrap">捷運新莊副都心站（中央路）</span>、<span class="no-wrap">中原路站</span>。</p>
+                <p>停車：<span class="no-wrap">新莊典華 B2 停車場</span>（車位有限，亦可參考特約停車場與接駁資訊）。</p>
+                <p>
+                  官方指引：
+                  <a
+                    class="accordion-link"
+                    href="https://www.denwell.com/%E6%96%B0%E8%8E%8A-%E4%BA%A4%E9%80%9A%E8%B3%87%E8%A8%8A/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >典華新莊交通資訊</a>
+                </p>
               </div>
             </div>
           </div>
@@ -692,6 +707,39 @@
           />
         </div>
 
+        <!-- 喜帖形式選擇 -->
+        <div class="form-group">
+          <label for="invitation-type" class="form-label">喜帖形式<span class="en-tag">INVITATION TYPE</span></label>
+          <select id="invitation-type" class="form-control" required>
+            <option value="">請選擇</option>
+            <option value="電子喜帖">電子喜帖</option>
+            <option value="紙本喜帖">紙本喜帖</option>
+          </select>
+        </div>
+
+        <!-- 若選擇紙本喜帖，顯示收件地址與電話 -->
+        <div id="paper-invite-fields" class="conditional-fields" aria-live="polite">
+          <div class="form-group">
+            <label for="shipping-address" class="form-label">收件地址<span class="en-tag">SHIPPING ADDRESS</span></label>
+            <input
+              id="shipping-address"
+              type="text"
+              class="form-control"
+              autocomplete="street-address"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="shipping-phone" class="form-label">聯絡電話<span class="en-tag">PHONE</span></label>
+            <input
+              id="shipping-phone"
+              type="tel"
+              class="form-control"
+              autocomplete="tel"
+            />
+          </div>
+        </div>
+
         <div class="form-group">
           <label for="entry-guests" class="form-label">參加午宴人數<span class="en-tag">GUEST COUNT</span></label>
           <input
@@ -755,7 +803,7 @@
   </footer>
 
   <script>
-    // 1. 倒數計時器：2027 年 3 月 28 日 12:00 午宴開始（如需調整時間可改此行）
+    // 1. 倒數計時器：2027 年 3 月 28 日 12:00 午宴開始
     const weddingDate = new Date("2027-03-28T12:00:00+08:00").getTime();
 
     function updateCountdown() {
@@ -786,7 +834,27 @@
       accordionPanel.classList.toggle("is-open", !expanded);
     });
 
-    // 3. 智能表單邏輯：參加午宴人數 > 0 才顯示飲食需求與兒童椅
+    // 3. 喜帖形式邏輯：選擇紙本喜帖才顯示收件地址與電話
+    const invitationTypeSelect = document.getElementById("invitation-type");
+    const paperInviteFields = document.getElementById("paper-invite-fields");
+    const shippingAddressInput = document.getElementById("shipping-address");
+    const shippingPhoneInput = document.getElementById("shipping-phone");
+
+    function syncPaperInviteFields() {
+      const isPaper = invitationTypeSelect.value === "紙本喜帖";
+      paperInviteFields.classList.toggle("is-visible", isPaper);
+      shippingAddressInput.required = isPaper;
+      shippingPhoneInput.required = isPaper;
+
+      if (!isPaper) {
+        shippingAddressInput.value = "";
+        shippingPhoneInput.value = "";
+      }
+    }
+
+    invitationTypeSelect.addEventListener("change", syncPaperInviteFields);
+
+    // 4. 智能表單邏輯：參加午宴人數 > 0 才顯示飲食需求與兒童椅
     const guestsInput = document.getElementById("entry-guests");
     const conditionalFields = document.getElementById("conditional-fields");
     const dietSelect = document.getElementById("entry-diet");
@@ -806,12 +874,26 @@
     guestsInput.addEventListener("input", syncConditionalFields);
     guestsInput.addEventListener("change", syncConditionalFields);
 
-    // 4. 隱藏式 Iframe 提交回饋
+    // 5. 隱藏式 Iframe 提交（若表單有填寫紙本喜帖資料，一併附帶到祝福備註欄位，避免 Google Form 漏記）
     const rsvpForm = document.getElementById("rsvp-form");
+    const noteTextarea = document.getElementById("entry-note");
     const submitStatus = document.getElementById("submit-status");
     let isSubmitting = false;
 
     rsvpForm.addEventListener("submit", () => {
+      const inviteType = invitationTypeSelect.value;
+      const addr = shippingAddressInput.value.trim();
+      const phone = shippingPhoneInput.value.trim();
+      const baseNote = noteTextarea.value.replace(/\n?\[喜帖資訊：[^\]]*\]/g, "").trim();
+
+      if (inviteType === "紙本喜帖") {
+        const extra = `[喜帖資訊：紙本喜帖 / 地址：${addr} / 電話：${phone}]`;
+        noteTextarea.value = baseNote ? `${baseNote}\n${extra}` : extra;
+      } else if (inviteType === "電子喜帖") {
+        const extra = `[喜帖資訊：電子喜帖]`;
+        noteTextarea.value = baseNote ? `${baseNote}\n${extra}` : extra;
+      }
+
       isSubmitting = true;
       submitStatus.classList.remove("is-visible");
     });
@@ -821,6 +903,7 @@
       isSubmitting = false;
       submitStatus.classList.add("is-visible");
       rsvpForm.reset();
+      syncPaperInviteFields();
       syncConditionalFields();
     });
   </script>
